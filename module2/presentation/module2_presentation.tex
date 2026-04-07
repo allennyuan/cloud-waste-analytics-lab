@@ -1,0 +1,256 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\input{../outputs/report_metrics.tex}
+
+\definecolor{bg}{HTML}{FAF8F3}
+\definecolor{textink}{HTML}{1F2A33}
+\definecolor{muted}{HTML}{6A7680}
+\definecolor{accent}{HTML}{1F7A63}
+\definecolor{accentsoft}{HTML}{E6F0EC}
+\definecolor{panel}{HTML}{EEE7DB}
+
+\setbeamersize{text margin left=0.75cm, text margin right=0.75cm}
+\setbeamercolor{normal text}{fg=textink,bg=bg}
+\setbeamercolor{frametitle}{fg=textink,bg=bg}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{footline}{fg=muted,bg=bg}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{accent}\small$\blacksquare$}
+\setbeamertemplate{itemize subitem}{\color{accent}\tiny$\bullet$}
+
+\setbeamertemplate{frametitle}{
+  \vspace{0.18cm}
+  {\usebeamerfont{frametitle}\insertframetitle\par}
+  \vspace{0.12cm}
+  {\color{accent}\rule{\linewidth}{1.1pt}}
+}
+
+\setbeamertemplate{footline}{
+  \begin{beamercolorbox}[wd=\linewidth,sep=0.18cm,leftskip=0.75cm,rightskip=0.75cm]{footline}
+    \scriptsize Cloud Waste Analytics Lab \hfill \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}
+}
+
+\newcommand{\summarycard}[2]{
+  \begin{beamercolorbox}[wd=\linewidth,rounded=true,sep=0.8em]{block body}
+    {\bfseries #1}
+
+    \vspace{0.3em}
+    #2
+  \end{beamercolorbox}
+}
+
+\title{Cloud Waste, Energy, and CO2}
+\subtitle{VM lifetime prediction for better packing decisions}
+\author{Cloud Waste Analytics Lab}
+\date{March 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \vspace*{0.65cm}
+  {\usebeamerfont{title}\inserttitle\par}
+  \vspace{0.15cm}
+  {\usebeamerfont{subtitle}\color{muted}\insertsubtitle\par}
+  \vspace{0.4cm}
+  {\color{accent}\rule{0.6\linewidth}{1.4pt}}
+
+  \vspace{0.55cm}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \summarycard{Project question}{
+        Can request-time lifetime prediction reduce avoidable machine capacity, electricity use, and CO2?
+      }
+
+      \vspace{0.35cm}
+      \summarycard{Bottom line}{
+        The lifetime-aware policy improves peak machine usage and produces a positive environmental translation under the base scenario.
+      }
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,rounded=true,sep=0.9em]{block title}
+        {\bfseries Context}
+
+        \vspace{0.35em}
+        INDENG 243 Module 2
+
+        \vspace{0.35em}
+        \insertdate
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \summarycard{Workload}{
+        \OneHourSharePct\% of observed VMs end within one hour, so lifetime has clear scheduling value.
+      }
+
+      \vspace{0.35cm}
+      \summarycard{Model}{
+        \BestModelName\ is the best model with RMSE \BestModelRMSE\ and burst AUC \BestModelBurstAUC.
+      }
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \summarycard{System effect}{
+        In the main run, Lifetime Aware reduces peak machines from \BestFitPeak\ to \LifetimeAwarePeak\ and saves \SingleMachineDaysSaved\ machine-days versus Best Fit.
+      }
+
+      \vspace{0.35cm}
+      \summarycard{Environmental translation}{
+        Base scenario mean: \BaseKWhSaved\ kWh, \BaseCOtwoSaved\ kgCO2e, and \$\BaseUSDSaved.
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Data and problem framing}
+  \begin{itemize}
+    \item Azure Packing Trace V1 with \TotalVMs\ VM rows
+    \item \ValidVMs\ rows with known positive lifetime
+    \item \CensoredSharePct\% censored
+    \item requested resource fractions, not live utilization telemetry
+  \end{itemize}
+
+  \vspace{0.35cm}
+  \summarycard{Waste definition}{
+    Extra active machine time caused by weaker placement decisions.
+  }
+\end{frame}
+
+\begin{frame}{Workload profile}
+  \centering
+  \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{../outputs/plots/data_overview.png}
+
+  \vspace{0.18cm}
+  \summarycard{What this shows}{
+    Most jobs are short, but burstiness still changes across priorities and resource shapes. That is why lifetime prediction has scheduling value.
+  }
+\end{frame}
+
+\begin{frame}{Method}
+  \begin{columns}[T]
+    \begin{column}{0.24\textwidth}
+      \summarycard{1. Features}{
+        priority, resource profile, start hour, tenant size, and VM type popularity
+      }
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \summarycard{2. Models}{
+        Linear Regression baseline and tuned HistGradientBoosting
+      }
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \summarycard{3. System test}{
+        First Fit, Best Fit, and Lifetime Aware packing
+      }
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \summarycard{4. Impact}{
+        Translate machine-time savings into kWh, CO2, and electricity cost
+      }
+    \end{column}
+  \end{columns}
+
+  \vspace{0.45cm}
+
+  \begin{beamercolorbox}[wd=\linewidth,rounded=true,sep=0.85em]{block title}
+    {\bfseries Why the method is credible}
+
+    The project includes model comparison, tuning, system level validation, uncertainty analysis, and environmental interpretation. The story stays focused instead of spreading across too many disconnected experiments.
+  \end{beamercolorbox}
+\end{frame}
+
+\begin{frame}{Model validation}
+  \centering
+  \includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{../outputs/plots/model_performance.png}
+
+  \vspace{0.12cm}
+  {\small \textbf{Takeaway:} \BestModelName\ leads on both error and burst ranking, so it is the model we carry into the scheduling experiment.}
+\end{frame}
+
+\begin{frame}{System experiment}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \textbf{First Fit}: simple baseline
+        \item \textbf{Best Fit}: strong heuristic baseline
+        \item \textbf{Lifetime Aware}: reorder short arrival windows using predicted lifetime, then run Best Fit
+      \end{itemize}
+
+      \vspace{0.35cm}
+      Main metrics:
+      \begin{itemize}
+        \item peak machines
+        \item active machine-days
+        \item average live-machine utilization
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \summarycard{Why this matters}{
+        Prediction quality is only useful if it changes a real decision. The simulation tests whether the lifetime score improves placement, not just the holdout error metric.
+      }
+
+      \vspace{0.35cm}
+      \summarycard{Validation}{
+        Bootstrap resampling is used to show whether the effect is stable enough to discuss seriously.
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{System results}
+  \centering
+  \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{../outputs/plots/simulation_comparison.png}
+
+  \vspace{0.18cm}
+  \summarycard{Key result}{
+    In the main run, peak machines fall from \BestFitPeak\ to \LifetimeAwarePeak\ and machine-days fall from \BestFitMachineDays\ to \LifetimeAwareMachineDays. The bootstrap mean still points in the same direction.
+  }
+\end{frame}
+
+\begin{frame}{Environmental impact}
+  \centering
+  \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{../outputs/plots/impact_scenarios.png}
+
+  \vspace{0.18cm}
+  \summarycard{Base scenario}{
+    \BaseKWhSaved\ kWh, \BaseCOtwoSaved\ kgCO2e, and \$\BaseUSDSaved. These are scenario based estimates, so the result is promising, not guaranteed.
+  }
+\end{frame}
+
+\begin{frame}{Limits and takeaway}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item no live utilization telemetry
+        \item one Azure zone only
+        \item uncertainty remains in the bootstrap intervals
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \summarycard{Takeaway}{
+        Request-time lifetime prediction is useful enough to change packing behavior, and even modest scheduling improvements can be translated into electricity and CO2 terms.
+      }
+
+      \vspace{0.35cm}
+      \summarycard{What this shows}{
+        The project is technically rigorous while staying clear and decision focused.
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

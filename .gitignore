@@ -1,0 +1,28 @@
+*.sqlite
+
+# Credentials / env
+.env
+.env.*
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.venv/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+.DS_Store
+.claude/
+.cursor/
+
+# LaTeX artifacts
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc

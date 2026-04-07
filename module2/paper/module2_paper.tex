@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+
+\input{../outputs/report_metrics.tex}
+
+\title{Cloud Waste Systems Analytics\\Module 2 Report}
+\author{Cloud Waste Analytics Lab}
+\date{March 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report reframes the project around one easy-to-communicate question: can better VM packing reduce avoidable cloud capacity, and what might that mean for electricity use and CO2? Using Azure Packing Trace V1, the final workflow predicts VM lifetime from request-time metadata, compares an interpretable linear baseline against a tuned gradient boosting model, and feeds the best lifetime score into a lifetime-aware packing policy. The environmental translation stays conservative: the model changes system behavior in simulation, and those changes can be converted into energy and emissions terms under explicit assumptions, but the uncertainty intervals still matter and the final claim remains directional rather than guaranteed.
+\end{abstract}
+
+\section{Question and Real-World Relevance}
+
+The final version of the project focuses on a practical definition of cloud waste:
+
+\textbf{waste is extra active machine time caused by less effective VM placement.}
+
+That framing makes the project relevant to sustainability without pretending the trace contains information it does not have. The Azure packing trace does not include live CPU or memory telemetry, so this is not a study of over-requested resources. Instead, it is a study of a real scheduler decision with environmental implications: if a scheduler keeps more machines active than necessary, those machines consume electricity and create emissions.
+
+The project question is therefore simple:
+
+\textbf{Can request-time lifetime prediction improve packing enough to reduce unnecessary machine capacity?}
+
+\section{Data, Processing, and Waste Definition}
+
+The data source is Azure Packing Trace V1 in SQLite form. The analysis uses the \texttt{vm} table for arrivals and observed lifetimes and the \texttt{vmType} table for average requested resource fractions.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{>{\raggedright}p{3.1in} r}
+\toprule
+\textbf{Dataset fact} & \textbf{Value} \\
+\midrule
+Total VM rows & \TotalVMs \\
+Rows with known positive lifetime & \ValidVMs \\
+Censored VMs & \CensoredVMs \\
+Censored share & \CensoredSharePct\% \\
+Distinct tenants & \TenantCount \\
+Distinct VM types & \VMTypeCount \\
+Share ending within one hour & \OneHourSharePct\% \\
+\bottomrule
+\end{tabular}
+\caption{Core facts used in the final Module 2 narrative.}
+\end{table}
+
+Four preprocessing steps drive the rest of the project:
+
+\begin{enumerate}
+  \item keep VMs with positive observed lifetime,
+  \item compute lifetime as \texttt{endtime - starttime},
+  \item join average VM-type resource descriptors,
+  \item create simple request-time features such as priority, start hour, tenant size, and VM-type popularity.
+\end{enumerate}
+
+The most important descriptive finding is the workload shape itself. \OneHourSharePct\% of observed VMs end within one hour, and \OneDaySharePct\% end within one day. That makes lifetime prediction useful even before the model is introduced: a scheduler that can distinguish shorter jobs from longer jobs has a chance to fill gaps more intelligently.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\linewidth]{../outputs/plots/data_overview.png}
+\caption{The workload is dominated by short-lived jobs, but burstiness still varies by priority and resource shape.}
+\end{figure}
+
+\section{Models, Justification, and Alternatives}
+
+The final model target is log lifetime in days. This target was chosen for two reasons:
+
+\begin{enumerate}
+  \item raw lifetime is highly skewed,
+  \item the scheduler only needs a useful lifetime score, not a perfect explanation of every tail event.
+\end{enumerate}
+
+Two model families are retained in the final report:
+
+\begin{itemize}
+  \item \textbf{Linear Regression}: a clean interpretability baseline.
+  \item \textbf{HistGradientBoosting}: a stronger non-linear model tuned with randomized cross-validation.
+\end{itemize}
+
+The tuned model is the preferred final model because it improves error while still running fast enough on the local machine. The best model in the final run is \BestModelName, with RMSE \BestModelRMSE, MAE \BestModelMAE, R\textsuperscript{2} \BestModelRtwo, and a secondary burst-separation AUC of \BestModelBurstAUC when the lifetime score is checked against the ``ends within one hour'' label.
+
+Alternative approaches were considered but not used as the main story:
+
+\begin{itemize}
+  \item a priority-only rule is too weak because VM type and tenant patterns still matter,
+  \item more complex survival modeling would increase presentation complexity without helping the class project tell a cleaner decision story,
+  \item using too many model families would make the project feel broader but less understandable.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../outputs/plots/model_performance.png}
+\caption{The tuned non-linear model improves lifetime prediction over the linear baseline and separates shorter and longer jobs more clearly.}
+\end{figure}
+
+\section{System Experiment and Validation}
+
+The system evaluation compares three strategies on an event-driven packing simulation:
+
+\begin{itemize}
+  \item \textbf{First-Fit}: simple baseline.
+  \item \textbf{Best-Fit}: stronger heuristic baseline.
+  \item \textbf{Lifetime-Aware}: reorder short arrival windows by predicted lifetime, then apply best-fit.
+\end{itemize}
+
+This design directly answers the course rubric's decision-analytics requirement. The model is not judged only on predictive error; it is judged on whether it changes a real system outcome.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Strategy} & \textbf{Peak Machines} & \textbf{Machine-Days} & \textbf{Interpretation} \\
+\midrule
+First-Fit & \FirstFitPeak & \FirstFitMachineDays & simplest baseline \\
+Best-Fit & \BestFitPeak & \BestFitMachineDays & strong heuristic baseline \\
+Lifetime-Aware & \LifetimeAwarePeak & \LifetimeAwareMachineDays & ML-guided policy \\
+\bottomrule
+\end{tabular}
+\caption{Single simulation run from the final pipeline.}
+\end{table}
+
+Bootstrap validation matters because one simulation run can be noisy. In the final bootstrap comparison, the mean peak-machine saving versus Best-Fit is \PeakMeanSaved\ with a 95\% interval of [\PeakCILowSaved, \PeakCIHighSaved]. The mean machine-day saving versus Best-Fit is \MachineDayMeanSaved\ with a 95\% interval of [\MachineDayCILowSaved, \MachineDayCIHighSaved].
+
+The interpretation is intentionally careful. The lifetime-aware strategy changes system behavior in the right direction on the main capacity metrics, but the uncertainty interval still overlaps zero for machine-days. That means the correct claim is ``promising and operationally meaningful enough to study further,'' not ``proven production savings in every case.''
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\linewidth]{../outputs/plots/simulation_comparison.png}
+\caption{The main system comparison. Lower peak machines and lower machine-days both matter because they represent avoidable active capacity.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../outputs/plots/bootstrap_peak_ci.png}
+\caption{Bootstrap validation keeps the project honest: the direction is useful, but the uncertainty is still part of the story.}
+\end{figure}
+
+\section{Environmental Translation}
+
+Machine-time savings are easier to understand when converted into environmental units. The base scenario headline from the final pipeline is:
+
+\begin{center}
+\textbf{\MachineDayMeanSaved\ machine-days, \BaseKWhSaved\ kWh, \BaseCOtwoSaved\ kgCO2e, and \$\BaseUSDSaved}
+\end{center}
+
+This conversion uses explicit assumptions for server power, PUE, grid carbon intensity, and electricity price. Under the base scenario, the mean effect corresponds to \BaseKWhSaved\ kWh, \BaseCOtwoSaved\ kgCO2e, and \$\BaseUSDSaved\ in avoided electricity cost.
+
+These numbers are intentionally presented as scenario-based estimates. They are useful because they translate technical scheduling outcomes into the language of sustainability, but they should not be read as a guaranteed production savings promise.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\linewidth]{../outputs/plots/impact_scenarios.png}
+\caption{Environmental translation under low, base, and high assumption sets.}
+\end{figure}
+
+\section{Limitations, Ethics, and Conclusion}
+
+The three most important limitations are:
+
+\begin{enumerate}
+  \item the trace contains request metadata rather than direct utilization telemetry,
+  \item the data comes from one Azure zone,
+  \item the bootstrap intervals still show uncertainty.
+\end{enumerate}
+
+These are not fatal weaknesses. They define the right strength of the conclusion. A real deployment would still need fairness checks, rollback criteria, and service-level monitoring before using model output in a production scheduler.
+
+The final project is strongest when communicated as a simple environmental analytics story:
+
+\begin{enumerate}
+  \item short-lived VMs dominate the trace,
+  \item request-time features carry enough signal to rank VMs by likely lifetime,
+  \item that signal changes packing behavior in simulation,
+  \item even modest scheduling gains can be translated into electricity and CO2 terms with explicit assumptions.
+\end{enumerate}
+
+That story is technically defensible, relevant to real datacenter sustainability, and simple enough to explain clearly in an 8 to 10 minute class presentation.
+
+\end{document}

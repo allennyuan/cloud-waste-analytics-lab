@@ -1,0 +1,32 @@
+{
+  "db_path": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/data/packing_trace_zone_a_v1.sqlite",
+  "sample_size": 180000,
+  "simulation_vm_count": 12000,
+  "bursty_definition": "Observed lifetime <= 1.0 hour(s)",
+  "packing_window_hours": 1.2,
+  "best_model": "HistGradientBoosting",
+  "best_model_metrics": {
+    "model": "HistGradientBoosting",
+    "rmse": 0.34413823680045846,
+    "mae": 0.15131371778326033,
+    "r2": 0.28846023367769114,
+    "burst_auc": 0.7033920441263892,
+    "tuning_notes": "{\"l2_regularization\": 0.1, \"learning_rate\": 0.08, \"max_depth\": null, \"max_iter\": 500, \"min_samples_leaf\": 20}"
+  },
+  "headline_findings": {
+    "workload": "61.0% of observed VMs end within 1 hour.",
+    "model": "HistGradientBoosting reduces RMSE to 0.344 and reaches burst AUC 0.703.",
+    "system": "Lifetime-Aware saves 44.96 machine-days vs Best-Fit in the main simulation.",
+    "impact": "26.93 machine-days -> 305.1 kWh -> 115.9 kgCO2e -> $36.61"
+  },
+  "impact_headline": "26.93 machine-days -> 305.1 kWh -> 115.9 kgCO2e -> $36.61",
+  "core_outputs": {
+    "dataset_summary_json": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/module2/outputs/dataset_summary.json",
+    "model_results_csv": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/module2/outputs/model_results.csv",
+    "simulation_results_csv": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/module2/outputs/simulation_results.csv",
+    "bootstrap_summary_json": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/module2/outputs/bootstrap_summary.json",
+    "impact_summary_json": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/module2/outputs/impact_summary.json",
+    "impact_plot_png": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/module2/outputs/plots/impact_scenarios.png",
+    "final_storyboard_png": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/module2/outputs/plots/final_storyboard.png"
+  }
+}

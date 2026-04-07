@@ -1,0 +1,4 @@
+peak_machines,total_machines_created,total_machine_days,avg_sampled_utilization,strategy
+53,53,1298.7402696199715,0.49847008586985037,First-Fit
+52,52,1396.6153451940045,0.5109599619129245,Best-Fit
+50,50,1351.6514872931875,0.5259998458561973,Lifetime-Aware

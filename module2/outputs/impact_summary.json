@@ -1,0 +1,103 @@
+{
+  "baseline_strategy": "Best-Fit",
+  "treatment_strategy": "Lifetime-Aware",
+  "simulated_vm_count": 12000,
+  "single_run_delta_vs_best_fit": {
+    "peak_machines_saved": 2,
+    "machine_days_saved": 44.96385790081695,
+    "machine_day_reduction_pct": 3.219487603050144
+  },
+  "peak_machine_delta_vs_best_fit": {
+    "mean": 0.5583333333333333,
+    "ci_low": -1.0,
+    "ci_high": 2.0,
+    "std": 0.7279632927253651,
+    "n": 120
+  },
+  "machine_day_delta_vs_best_fit": {
+    "mean": 26.930208793655037,
+    "ci_low": -96.24244160944363,
+    "ci_high": 126.24425963672107,
+    "std": 55.18539262550865,
+    "n": 120
+  },
+  "assumptions": {
+    "low": {
+      "idle_power_w": 180.0,
+      "peak_power_w": 420.0,
+      "pue": 1.15,
+      "grid_kgco2e_per_kwh": 0.2,
+      "electricity_usd_per_kwh": 0.07
+    },
+    "base": {
+      "idle_power_w": 220.0,
+      "peak_power_w": 500.0,
+      "pue": 1.3,
+      "grid_kgco2e_per_kwh": 0.38,
+      "electricity_usd_per_kwh": 0.12
+    },
+    "high": {
+      "idle_power_w": 260.0,
+      "peak_power_w": 650.0,
+      "pue": 1.5,
+      "grid_kgco2e_per_kwh": 0.55,
+      "electricity_usd_per_kwh": 0.18
+    }
+  },
+  "scenario_table": [
+    {
+      "scenario": "low",
+      "machine_days_saved": 26.930208793655037,
+      "machine_days_saved_ci_low": -96.24244160944363,
+      "machine_days_saved_ci_high": 126.24425963672107,
+      "energy_kwh_saved": 224.93722932269284,
+      "energy_kwh_saved_ci_low": -803.8745011134058,
+      "energy_kwh_saved_ci_high": 1054.4676499971756,
+      "emissions_kgco2e_saved": 44.98744586453857,
+      "emissions_kgco2e_saved_ci_low": -160.77490022268117,
+      "emissions_kgco2e_saved_ci_high": 210.89352999943515,
+      "cost_usd_saved": 15.745606052588501,
+      "cost_usd_saved_ci_low": -56.271215077938415,
+      "cost_usd_saved_ci_high": 73.8127354998023,
+      "kwh_per_machine_day": 8.35259878771121
+    },
+    {
+      "scenario": "base",
+      "machine_days_saved": 26.930208793655037,
+      "machine_days_saved_ci_low": -96.24244160944363,
+      "machine_days_saved_ci_high": 126.24425963672107,
+      "energy_kwh_saved": 305.0585710619544,
+      "energy_kwh_saved_ci_low": -1090.209954844754,
+      "energy_kwh_saved_ci_high": 1430.0629358145263,
+      "emissions_kgco2e_saved": 115.92225700354268,
+      "emissions_kgco2e_saved_ci_low": -414.2797828410065,
+      "emissions_kgco2e_saved_ci_high": 543.42391560952,
+      "cost_usd_saved": 36.60702852743453,
+      "cost_usd_saved_ci_low": -130.82519458137048,
+      "cost_usd_saved_ci_high": 171.60755229774315,
+      "kwh_per_machine_day": 11.327746227271307
+    },
+    {
+      "scenario": "high",
+      "machine_days_saved": 26.930208793655037,
+      "machine_days_saved_ci_low": -96.24244160944363,
+      "machine_days_saved_ci_high": 126.24425963672107,
+      "energy_kwh_saved": 445.2607830801749,
+      "energy_kwh_saved_ci_low": -1591.260775024714,
+      "energy_kwh_saved_ci_high": 2087.3071700233986,
+      "emissions_kgco2e_saved": 244.89343069409622,
+      "emissions_kgco2e_saved_ci_low": -875.1934262635928,
+      "emissions_kgco2e_saved_ci_high": 1148.0189435128693,
+      "cost_usd_saved": 80.14694095443149,
+      "cost_usd_saved_ci_low": -286.4269395044485,
+      "cost_usd_saved_ci_high": 375.71529060421176,
+      "kwh_per_machine_day": 16.533877865257463
+    }
+  ],
+  "headline_claim": "26.93 machine-days -> 305.1 kWh -> 115.9 kgCO2e -> $36.61",
+  "limitations": [
+    "Impact conversion is assumption-driven and should be recalibrated for a real fleet.",
+    "Simulation captures placement efficiency, not user-facing SLA outcomes.",
+    "Confidence intervals still overlap zero, so the sustainability claim is directional rather than guaranteed."
+  ]
+}

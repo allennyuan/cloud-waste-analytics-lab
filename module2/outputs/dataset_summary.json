@@ -1,0 +1,48 @@
+{
+  "source": {
+    "dataset_name": "Azure Packing Trace V1 (zone_a)",
+    "db_path": "/home/vineet/Documents/GitHub/cloudwaste-analytics-lab/data/packing_trace_zone_a_v1.sqlite",
+    "reference": "AzureTracesForPacking2020.md"
+  },
+  "bursty_definition": {
+    "threshold_days": 0.041666666666666664,
+    "threshold_hours": 1.0,
+    "label": "bursty if observed lifetime <= 1 hour"
+  },
+  "counts": {
+    "total_vms": 5559800,
+    "valid_vms_for_modeling": 4664759,
+    "censored_vms": 570284,
+    "censored_share_pct": 10.26,
+    "unique_vmtypes": 265,
+    "unique_tenants": 1899639,
+    "vmtype_rows": 4619
+  },
+  "priority_distribution": {
+    "0": 4963900,
+    "1": 595900
+  },
+  "priority_burst_share_pct": {
+    "0": 62.7,
+    "1": 48.39
+  },
+  "lifetime_range_days": {
+    "min": 3.5902485251426697e-07,
+    "mean": 0.4688676370883854,
+    "max": 89.6387860183604
+  },
+  "lifetime_bands": {
+    "under_1_hour": 2846624,
+    "under_1_hour_share_pct": 61.02,
+    "one_hour_to_one_day": 1495445,
+    "one_hour_to_one_day_share_pct": 32.06,
+    "over_one_day": 322690,
+    "over_one_day_share_pct": 6.92
+  },
+  "limitations": [
+    "No direct observed CPU or memory usage; only requested resource fractions.",
+    "Rows with NULL endtime are censored because the VM outlived the observation cap.",
+    "The trace is from one Azure zone, so external validity is limited.",
+    "Low-priority VM lifetime can reflect eviction behavior, not only user intent."
+  ]
+}

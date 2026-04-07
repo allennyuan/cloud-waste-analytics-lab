@@ -1,0 +1,3 @@
+model,rmse,mae,r2,burst_auc,tuning_notes
+HistGradientBoosting,0.34413823680045846,0.15131371778326033,0.28846023367769114,0.7033920441263892,"{""l2_regularization"": 0.1, ""learning_rate"": 0.08, ""max_depth"": null, ""max_iter"": 500, ""min_samples_leaf"": 20}"
+Linear Regression,0.4003677123081499,0.19757337791548155,0.036944288300611694,0.6142736780715417,No tuning; interpretability baseline.
